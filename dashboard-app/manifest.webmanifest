@@ -1,0 +1,19 @@
+{
+  "name": "SAS Dashboard",
+  "short_name": "SAS Dash",
+  "description": "Rizwan personal tracking dashboard \u2014 daily slots and schedule.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05050a",
+  "theme_color": "#05050a",
+  "icons": [
+    {
+      "src": "/sas-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./"
+}

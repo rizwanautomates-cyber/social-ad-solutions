@@ -1,0 +1,19 @@
+{
+  "name": "Social Ad Solutions",
+  "short_name": "SAS Doctors",
+  "description": "Social media marketing for doctors and clinics \u2014 services, real results and WhatsApp contact.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05050a",
+  "theme_color": "#05050a",
+  "icons": [
+    {
+      "src": "/sas-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./"
+}
