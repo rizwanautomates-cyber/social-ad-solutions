@@ -338,6 +338,17 @@
     html{scroll-behavior:auto}
     .reveal{animation:none}
   }
+
+  .share-card{margin:18px 0 4px;padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(201,162,39,.18),rgba(30,90,168,.20));border:1px solid rgba(201,162,39,.55)}
+  .share-card h2{margin:0 0 4px;font-size:1.15rem}
+  .share-card p{margin:0 0 14px;color:var(--muted,#c9d2e0);font-size:.92rem;line-height:1.45}
+  .share-main{width:100%;padding:15px;border:0;border-radius:14px;background:#c9a227;color:#111;font-weight:800;font-size:1.02rem;cursor:pointer}
+  .share-main:active{transform:scale(.98)}
+  .share-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .share-row a,.share-row button{padding:12px;border-radius:12px;text-align:center;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:none}
+  .share-wa{background:#1faa55;color:#fff}
+  .share-copy{background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(201,162,39,.45)}
+  .share-note{min-height:1.2em;margin-top:9px;font-size:.85rem;color:#7ee2a3;font-weight:700;text-align:center}
 </style>
 <link rel="manifest" href="/dashboard-app/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/api/sas-dash-icon-192" /><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/dashboard-sw.js",{scope:"/dashboard-app"});</script></head>
 <body>
@@ -362,6 +373,18 @@
       <h2 id="dashGreeting">Assalamualaikum, Rizwan</h2>
       <p id="dashDate">—</p>
     </div>
+
+
+    <section class="share-card" aria-label="Share doctors app">
+      <h2>Share Doctors App</h2>
+      <p>Doctor client ko app bhejna hai? Bas aik tap — link dhundna nahi pare ga.</p>
+      <button class="share-main" id="shareDoctorsBtn" type="button">Share Doctors App</button>
+      <div class="share-row">
+        <a class="share-wa" id="shareWhatsAppBtn" href="#" target="_blank" rel="noopener">WhatsApp par bhejo</a>
+        <button class="share-copy" id="copyDoctorsLinkBtn" type="button">Copy Link</button>
+      </div>
+      <div class="share-note" id="shareNote" role="status" aria-live="polite"></div>
+    </section>
 
     <div class="dash-cols">
       <div>
@@ -605,6 +628,35 @@
   }
   tick();
   setInterval(tick, 1000);
+
+  /* ---------- share doctors app ---------- */
+  var doctorsAppUrl = "https://social-ad-solutions.vercel.app/app/";
+  var shareText = "Assalamualaikum Doctor Sahab, main Rizwan Ashraf — Social Ad Solutions. Hum doctors aur clinics ke liye daily posts, video ads, Meta ads aur Google profile manage karte hain, taake patients aap tak asani se pohanchain. Hamari app mein services aur real results dekh lein, aur wahin se WhatsApp par direct baat bhi ho jayegi:";
+  var shareNote = document.getElementById("shareNote");
+  function setShareNote(t){ if(shareNote) shareNote.textContent = t; }
+  var waBtn = document.getElementById("shareWhatsAppBtn");
+  if(waBtn) waBtn.href = "https://wa.me/?text=" + encodeURIComponent(shareText + " " + doctorsAppUrl);
+  var shareBtn = document.getElementById("shareDoctorsBtn");
+  if(shareBtn) shareBtn.addEventListener("click", function(){
+    if(navigator.share){
+      navigator.share({title:"Social Ad Solutions — For Doctors", text:shareText, url:doctorsAppUrl}).catch(function(){});
+    } else if(waBtn){
+      window.open(waBtn.href, "_blank", "noopener");
+    }
+  });
+  var copyBtn = document.getElementById("copyDoctorsLinkBtn");
+  if(copyBtn) copyBtn.addEventListener("click", function(){
+    function done(){ setShareNote("Link copy ho gaya \u2713"); copyBtn.textContent = "Copied \u2713"; setTimeout(function(){ copyBtn.textContent = "Copy Link"; }, 2500); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(doctorsAppUrl).then(done).catch(function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      var ta = document.createElement("textarea"); ta.value = doctorsAppUrl; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ setShareNote(doctorsAppUrl); }
+      document.body.removeChild(ta);
+    }
+  });
 })();
 </script>
 </body>
