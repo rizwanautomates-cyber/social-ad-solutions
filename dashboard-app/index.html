@@ -350,7 +350,7 @@
   .share-copy{background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(201,162,39,.45)}
   .share-note{min-height:1.2em;margin-top:9px;font-size:.85rem;color:#7ee2a3;font-weight:700;text-align:center}
 </style>
-<link rel="manifest" href="/dashboard-app/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/api/sas-dash-icon-192" /><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/dashboard-sw.js",{scope:"/dashboard-app"});</script></head>
+<link rel="manifest" href="/dashboard-app/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/api/sas-dash-icon-192" /><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/dashboard-sw.js",{scope:"/dashboard-app",updateViaCache:"none"}).then(function(r){r.update()});</script></head>
 <body>
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap">
