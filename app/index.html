@@ -543,7 +543,7 @@
     {icon:"wa",    title:"WhatsApp booking funnel",   desc:"Every post points to your WhatsApp with timings and location clear, so enquiries become appointments."}
   ];
   var svcList = document.getElementById("svcList");
-  services.forEach(function(s){
+  if(svcList) services.forEach(function(s){
     var a = document.createElement("a");
     a.className = "svc";
     a.href = WA + encodeURIComponent("Assalamualaikum, I want to know about your service: " + s.title + " for my clinic.");
@@ -617,7 +617,7 @@
   }
 
   var todayEl = document.getElementById("todaySlots");
-  var slotEls = SLOTS.map(function(s){
+  var slotEls = !todayEl ? [] : SLOTS.map(function(s){
     var div = document.createElement("div");
     div.className = "slot";
     var who = s.who ? '<div class="who">' + s.who.map(function(w){ return "<span>" + w + "</span>"; }).join("") + "</div>" : "";
@@ -631,19 +631,21 @@
   var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var DAYS = {Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
 
+  function setText(id, txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
   function tick(){
     var now = pktNow();
-    document.getElementById("pktClock").textContent = fmt12(now.hour, now.minute);
+    setText("pktClock", fmt12(now.hour, now.minute));
 
     var greet = now.hour < 12 ? "Good morning" : (now.hour < 17 ? "Good afternoon" : "Good evening");
-    document.getElementById("dashGreeting").textContent = greet + ", Rizwan";
-    document.getElementById("dashDate").textContent =
+    setText("dashGreeting", greet + ", Rizwan");
+    setText("dashDate",
       (DAYS[now.weekday] || now.weekday) + " " + now.day + " " + MONTHS[now.month - 1] + " " + now.year +
-      " · " + fmt12(now.hour, now.minute) + " PKT";
+      " · " + fmt12(now.hour, now.minute) + " PKT");
 
     var nowSec = now.hour * 3600 + now.minute * 60 + now.second;
     var nextIdx = -1;
     SLOTS.forEach(function(s, i){
+      if(!slotEls[i]) { var ss=s.h*3600+s.m*60; if(nowSec<ss && nextIdx===-1) nextIdx=i; return; }
       var slotSec = s.h * 3600 + s.m * 60;
       var chip = slotEls[i].querySelector(".chip");
       slotEls[i].classList.remove("is-next", "is-done");
@@ -664,24 +666,21 @@
     var targetSec;
     if(nextIdx >= 0){
       var s = SLOTS[nextIdx];
-      slotEls[nextIdx].classList.add("is-next");
-      var chip2 = slotEls[nextIdx].querySelector(".chip");
-      chip2.className = "chip next";
-      chip2.textContent = "Next";
-      tag.textContent = "Next up today";
-      title.textContent = s.title;
-      when.textContent = "Today at " + fmt12(s.h, s.m) + " PKT";
+      if(slotEls[nextIdx]){ slotEls[nextIdx].classList.add("is-next"); var chip2 = slotEls[nextIdx].querySelector(".chip"); chip2.className = "chip next"; chip2.textContent = "Next"; }
+      if(tag) tag.textContent = "Next up today";
+      if(title) title.textContent = s.title;
+      if(when) when.textContent = "Today at " + fmt12(s.h, s.m) + " PKT";
       targetSec = s.h * 3600 + s.m * 60;
     } else {
-      tag.textContent = "All today's slots done";
-      title.textContent = "“Patients book the clearest doctor…”";
-      when.textContent = "Tomorrow, Wed 23 Dec at 9:00 AM PKT";
+      if(tag) tag.textContent = "All today's slots done";
+      if(title) title.textContent = "“Patients book the clearest doctor…”";
+      if(when) when.textContent = "Tomorrow, Wed 23 Dec at 9:00 AM PKT";
       targetSec = 24 * 3600 + 9 * 3600;
     }
     var diff = Math.max(targetSec - nowSec, 0);
-    document.getElementById("cdH").textContent = pad(Math.floor(diff / 3600));
-    document.getElementById("cdM").textContent = pad(Math.floor(diff % 3600 / 60));
-    document.getElementById("cdS").textContent = pad(diff % 60);
+    setText("cdH", pad(Math.floor(diff / 3600)));
+    setText("cdM", pad(Math.floor(diff % 3600 / 60)));
+    setText("cdS", pad(diff % 60));
   }
   tick();
   setInterval(tick, 1000);
