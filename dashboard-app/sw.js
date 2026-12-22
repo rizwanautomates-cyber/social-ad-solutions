@@ -1,4 +1,6 @@
-const C="sas-dashboard-v3";const A=["/dashboard-app/","/dashboard-app/index.html","/dashboard-app/manifest.webmanifest","/sas-logo.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+const C="sas-dashboard-v4";const HOME="/dashboard-app/";const A=[HOME,HOME+"manifest.webmanifest"];
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{cache:"reload"}).then(r=>{if(r.ok&&!r.redirected)return c.put(u,r.clone());})))));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;const u=new URL(q.url);if(u.origin!==location.origin)return;
+if(q.mode==="navigate"){e.respondWith(fetch(q).then(r=>{if(r.ok&&!r.redirected){const cl=r.clone();caches.open(C).then(c=>c.put(HOME,cl));}return r;}).catch(()=>caches.match(HOME).then(r=>r||new Response("<h1>Offline</h1><p>Internet on karke dobara kholein.</p>",{headers:{"Content-Type":"text/html"}}))));return;}
+e.respondWith(fetch(q).then(r=>{if(r.ok&&!r.redirected){const cl=r.clone();caches.open(C).then(c=>c.put(q,cl));}return r;}).catch(()=>caches.match(q)));});
