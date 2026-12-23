@@ -25,6 +25,11 @@ h1{font-size:clamp(22px,3vw,34px);margin:0}.sub{color:#a9c2d8;font-size:14px}
 .small{font-size:12px;color:#93aec6}.admin{margin-top:16px;display:none}.admin.show{display:block}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ffffff1c;padding:8px;text-align:left;vertical-align:top}
 .confirm{background:#0ea5a422;border:1px solid #0ea5a466;border-radius:16px;padding:14px;margin-top:8px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.b-Confirmed{background:#0ea5a433;color:#7ef0dd}.b-Cancelled{background:#ef444433;color:#fca5a5}.b-No-show{background:#f59e0b33;color:#fcd34d}.b-Waitlist{background:#8b5cf633;color:#c4b5fd}
+.acts{display:flex;flex-wrap:wrap;gap:5px}.acts button{padding:6px 9px;font-size:11px}
+.wa{background:#075e54;border:1px solid #25d36666;border-radius:14px;padding:12px;margin-top:8px;white-space:pre-wrap}
+.counts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.counts span{background:#ffffff10;border:1px solid #ffffff1e;border-radius:999px;padding:5px 10px;font-size:12px}
 footer{text-align:center;color:#8fa9c0;font-size:13px;padding:18px}.typing{opacity:.7;font-style:italic}
 </style></head><body><div class="wrap">
 <header><div class="brand"><div class="logo">+</div><div><h1>Ikram Hospital Gujrat</h1><div class="sub">24/7 Emergency & Specialist Care • Bhimber Road, Gujrat</div></div></div><div class="pill">AI Assistant • DEMO</div></header>
@@ -39,11 +44,14 @@ footer{text-align:center;color:#8fa9c0;font-size:13px;padding:18px}.typing{opaci
 <button onclick="quick('timings')">🕐 Timings</button>
 <button onclick="quick('emergency')">🚨 Emergency</button>
 <button class="gold" onclick="startBooking()">📅 Book Appointment</button>
+<button onclick="startManage('cancel')">❌ Cancel Booking</button>
+<button onclick="startManage('reschedule')">🔄 Reschedule</button>
+<button onclick="quick('waitlist')">⏳ Waitlist</button>
 </div>
 <p><b>Emergency / Appointments:</b><br><a href="tel:+92533605377">(053) 3605377-78-79</a><br><span class="small">info@ikramhospital.com • appointments@ikramhospital.com</span></p>
-<p class="small">Demo note: fees yahan nahi dikhayi jatin — confirm karne ke liye hospital call karein. Booking is demo mein browser backup mein save hoti hai; live version mein hospital database + WhatsApp confirmation lag sakta hai.</p>
+<p class="small">Demo system: reminder WhatsApp preview, cancel / reschedule, no-show marking aur waitlist — slot full ho to mareez waitlist mein, koi cancel kare to waitlist walay ko notify preview. Fees yahan nahi dikhayi jatin. Booking demo mein browser backup mein save hoti hai; live version mein hospital database + asal WhatsApp reminders lagein ge.</p>
 <button onclick="toggleAdmin()">🗂️ Admin / Backup Bookings</button>
-<div class="admin card" id="admin"><h3>Backup Bookings (Demo)</h3><div id="bookings"></div><div class="quick"><button class="primary" onclick="exportCSV()">Export CSV</button><button onclick="clearBookings()">Clear Demo Data</button></div></div>
+<div class="admin card" id="admin"><h3>Backup Bookings (Demo)</h3><div class="counts" id="counts"></div><div id="bookings"></div><div class="quick"><button class="primary" onclick="exportCSV()">Export CSV</button><button onclick="seedDemo()">▶ Demo Data Load Karein</button><button onclick="clearBookings()">Clear Demo Data</button></div><p class="small">Har booking par: Reminder preview bhejein, Cancel, Reschedule, No-show mark karein. Cancel/No-show se slot khali ho to waitlist walay ko notify preview chat mein aa jata hai.</p></div>
 </section>
 <section class="card chat">
 <div class="msgs" id="msgs"></div>
@@ -89,18 +97,31 @@ const DOCTORS=[
 ["Dr. Shahid Iqbal","Emergency Medicine","24/7","emergency"],
 ["Dr. Kiran Aslam","General Practice","OPD 9:00 AM–5:00 PM","general gp"]
 ].map(a=>({name:a[0],spec:a[1],time:a[2],keys:a[3]}));
-let booking=null;
+let booking=null, manage=null;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normPhone=x=>String(x||'').replace(/\D/g,'').replace(/^92/,'0');
+const slotKey=b=>(b.doctor+'|'+b.when).toLowerCase().replace(/\s+/g,' ').trim();
+function loadBookings(){const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');all.forEach(b=>{if(!b.status)b.status='Confirmed'});return all}
+function saveBookings(all){localStorage.setItem('ikramBookings',JSON.stringify(all));renderBookings()}
+function slotTaken(all,rec,exceptId){return all.some(b=>b.id!==exceptId&&b.status==='Confirmed'&&slotKey(b)===slotKey(rec))}
+function waLink(phone,text){let p=normPhone(phone);if(p.startsWith('0'))p='92'+p.slice(1);return 'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
+function reminderText(b){return `Assalam o Alaikum ${b.name}, ye Ikram Hospital Gujrat ki taraf se reminder hai.\n\nAap ki appointment:\nDoctor: ${b.doctor}\nTime: ${b.when}\nBooking ID: ${b.id}\n\nConfirm karne ke liye YES likhein.\nCancel ya time change karna ho to NO likhein, hum doosra time de dein ge.`}
+function waitlistText(b){return `Assalam o Alaikum ${b.name}, khushkhabri! Ikram Hospital mein aap ka waitlist slot khali ho gaya hai.\n\nDoctor: ${b.doctor}\nTime: ${b.when}\nBooking ID: ${b.id}\n\nAgar aana hai to YES likh kar confirm karein, warna NO likhein taake slot kisi aur mareez ko mil jaye.`}
+function notifyWaitlist(freed){const all=loadBookings();const w=all.find(b=>b.status==='Waitlist'&&slotKey(b)===slotKey(freed))||all.find(b=>b.status==='Waitlist'&&b.doctor===freed.doctor);if(!w)return null;bot(`<div class="wa">⏳ <b>Waitlist Notify Preview (WhatsApp)</b>\n${esc(waitlistText(w))}</div><a href="${waLink(w.phone,waitlistText(w))}" target="_blank"><b>📲 WhatsApp par bhejein (demo)</b></a><div class="small">Admin / Backup mein is waitlist booking ko Confirm Slot kar sakte hain.</div>`,true);return w}
+
 const msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),chips=document.getElementById('chips');
 function add(text,who='bot',html=false){const d=document.createElement('div');d.className='msg '+who;if(html)d.innerHTML=text;else d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function bot(t,html){const x=add('Typing…','bot');x.classList.add('typing');setTimeout(()=>{x.classList.remove('typing');if(html)x.innerHTML=t;else x.textContent=t;msgs.scrollTop=msgs.scrollHeight},450)}
 function setChips(list){chips.innerHTML='';list.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;chips.appendChild(b)})}
 function docHTML(list){return list.map(d=>`<div class="doc"><b>${d.name}</b><br>${d.spec}<br>🕐 ${d.time}</div>`).join('')+`<div style="margin-top:8px">Appointment book karna hai to <b>Book Appointment</b> dabayein ya likhein: book appointment</div>`}
 function findDoctors(q){q=q.toLowerCase();return DOCTORS.filter(d=>(d.name+' '+d.spec+' '+d.keys).toLowerCase().split(/\s+/).some(w=>w.length>2&&q.includes(w))||q.includes(d.name.toLowerCase().replace('dr. ','')))}
-function quick(k){add(k==='doctors'?'Doctors ki list dikhayein':k==='timings'?'Hospital timings?':'Emergency number?','me');answer(k)}
+function quick(k){add(k==='doctors'?'Doctors ki list dikhayein':k==='timings'?'Hospital timings?':k==='waitlist'?'Waitlist system kaisa kaam karta hai?':'Emergency number?','me');answer(k)}
 function answer(q){
  q=q.toLowerCase();
  if(/emergency|urgent|hadsa|accident/.test(q)){bot(`🚨 Emergency 24/7 available hai.\nIkram Hospital, Bhimber Road, Gujrat\nCall: (053) 3605377-78-79\n\nAgar mareez ki halat serious hai to chat ka wait na karein, foran call karein ya hospital aayein.`);return}
  if(/timing|time|kab|khulta|opd|hours/.test(q)&&!findDoctors(q).length){bot(`🕐 Hospital Timings\n• Emergency: 24/7\n• Appointments / Enquiries: Monday–Saturday 9:00 AM–6:00 PM\n• Har doctor ka OPD time alag hai — doctor ka naam ya masla likhein, main time bata dunga.\n\n📍 Bhimber Road, Gujrat\n📞 (053) 3605377-78-79`);return}
+ if(/waitlist|waiting list|slot full|jaga nahi/.test(q)){bot(`⏳ Waitlist system:\n• Agar doctor ka slot full ho, mareez waitlist mein chala jata hai\n• Koi mareez cancel kare ya na aaye (no-show), slot khali ho jata hai\n• Waitlist ke pehle mareez ko WhatsApp jata hai: “Slot khali ho gaya hai, aana hai?”\n• YES kare to booking confirm, NO kare to aglay mareez ko mauqa\n\nAppointment book karte waqt slot full mila to main khud waitlist offer kar dunga.`);return}
+ if(/reminder|yaad dehani/.test(q)){bot(`🔔 Reminder system:\nAppointment se pehle mareez ko WhatsApp reminder jata hai — doctor, time aur Booking ID ke sath.\nYES = confirm, NO = cancel / reschedule offer.\nAdmin / Backup mein har booking par Reminder button se preview dekh sakte hain.`);return}
  if(/address|location|kahan|map|rasta/.test(q)){bot(`📍 Ikram Hospital, Bhimber Road, Gujrat, Pakistan\n📞 (053) 3605377-78-79\nEmergency 24/7 hai.`);return}
  if(/fee|fees|charges|kitne paisay|price/.test(q)){bot(`Fees doctor aur checkup ke hisab se hoti hai, is liye main ghalat number nahi dunga.\nConfirm karne ke liye call karein: (053) 3605377-78-79\nAppointment main yahin book kar dunga.`);return}
  if(/doctor|dr |list|specialist|consultant/.test(q)&&q.length<40){bot(`Hamare main consultants ye hain 👇`+docHTML(DOCTORS.slice(0,10))+`<div class="small">Aur doctors ke liye masla likhein, jese: daant, aankh, gurda, jild, bachay…</div>`,true);return}
@@ -115,24 +136,61 @@ function handleBooking(text){
  if(booking.step==='phone'){const p=text.replace(/\D/g,'');if(p.length<10){bot('Number theek nahi lag raha. 11 digit mobile number likhein, jese 03001234567');return}booking.phone=text;booking.step='doctor';bot('Ab doctor choose karein — naam ya masla likhein, jese: Dr Asad, dil, haddi, bachay…');setChips(DOCTORS.slice(0,5).map(d=>[d.name,()=>{add(d.name,'me');handleBooking(d.name)}]));return}
  if(booking.step==='doctor'){const f=findDoctors(text);booking.doctor=f.length?f[0].name+' — '+f[0].spec:text;booking.step='when';setChips([]);bot(`Doctor: ${booking.doctor}\nAb date aur time likhein, jese: Kal 4 baje, ya 26 Dec 11 AM`);return}
  if(booking.step==='when'){booking.when=text;booking.step='confirm';bot(`<div class="confirm"><b>Appointment Summary</b><br>👤 ${booking.name}<br>📱 ${booking.phone}<br>👨‍⚕️ ${booking.doctor}<br>🕐 ${booking.when}<br>📍 Ikram Hospital, Bhimber Road, Gujrat</div>Confirm karne ke liye <b>YES</b> likhein, change ke liye <b>cancel</b>.`,true);return}
+ if(booking.step==='waitlist_offer'){
+   if(/^(yes|han|ha|waitlist|ok|theek)/i.test(text)){saveBooking('Waitlist');return}
+   booking.step='when';bot('Theek hai, doosra date/time likhein, jese: Kal 5 baje');return}
  if(booking.step==='confirm'){
    if(/^(yes|han|ha|confirm|ok|theek)/i.test(text)){
-     const rec={...booking,id:'IKH-'+Date.now().toString().slice(-6),created:new Date().toLocaleString('en-PK')};delete rec.step;
-     const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');all.push(rec);localStorage.setItem('ikramBookings',JSON.stringify(all));
-     const wa='https://wa.me/923084279032?text='+encodeURIComponent(`Assalam o Alaikum, Ikram Hospital appointment booking (Demo)\nID: ${rec.id}\nName: ${rec.name}\nPhone: ${rec.phone}\nDoctor: ${rec.doctor}\nTime: ${rec.when}`);
-     bot(`<div class="confirm">✅ <b>Appointment request save ho gayi!</b><br>Booking ID: <b>${rec.id}</b><br>${rec.name} • ${rec.doctor}<br>${rec.when}</div>Hospital confirmation ke liye WhatsApp par bhejein:<br><a href="${wa}" target="_blank"><b>📲 WhatsApp par booking bhejein</b></a><br><span class="small">Demo mein booking browser backup mein save hai. Admin / Backup mein list aur CSV export mil jayega.</span>`,true);
-     booking=null;renderBookings();return}
+     const all=loadBookings();
+     if(slotTaken(all,booking)){booking.step='waitlist_offer';bot(`⚠️ Ye slot pehle se booked hai (${esc(booking.doctor)} — ${esc(booking.when)}).\n\nAap ko <b>Waitlist</b> mein daal dun? Koi cancel kare ya na aaye to aap ko sab se pehle WhatsApp aaye ga.\n<b>YES</b> likhein waitlist ke liye, ya doosra time choose karne ke liye <b>NO</b>.`,true);setChips([['⏳ Waitlist mein daalein',()=>{add('YES','me');handleBooking('YES')}],['🕐 Doosra time',()=>{add('NO','me');handleBooking('NO')}]]);return}
+     saveBooking('Confirmed');return}
    booking=null;bot('Booking cancel kar di hai. Dobara book karna ho to Book Appointment dabayein.');return}
 }
+function saveBooking(status){
+ const rec={...booking,id:'IKH-'+Date.now().toString().slice(-6),status,created:new Date().toLocaleString('en-PK')};delete rec.step;
+ const all=loadBookings();all.push(rec);saveBookings(all);setChips([]);
+ const wa='https://wa.me/923084279032?text='+encodeURIComponent(`Assalam o Alaikum, Ikram Hospital appointment booking (Demo)\nID: ${rec.id}\nStatus: ${status}\nName: ${rec.name}\nPhone: ${rec.phone}\nDoctor: ${rec.doctor}\nTime: ${rec.when}`);
+ if(status==='Waitlist'){bot(`<div class="confirm">⏳ <b>Aap Waitlist mein hain!</b><br>Booking ID: <b>${rec.id}</b><br>${esc(rec.name)} • ${esc(rec.doctor)}<br>${esc(rec.when)}</div>Slot khali hotay hi aap ko WhatsApp par notify kiya jaye ga. Mind change ho to likhein: <b>cancel ${rec.id}</b>`,true)}
+ else{bot(`<div class="confirm">✅ <b>Appointment Confirmed!</b><br>Booking ID: <b>${rec.id}</b><br>${esc(rec.name)} • ${esc(rec.doctor)}<br>${esc(rec.when)}</div>🔔 Appointment se pehle WhatsApp reminder aaye ga (YES = confirm, NO = cancel/reschedule).<br>Mind change ho to yahin likhein: <b>cancel ${rec.id}</b> ya <b>reschedule ${rec.id}</b><br><a href="${wa}" target="_blank"><b>📲 WhatsApp par booking bhejein</b></a>`,true)}
+ booking=null}
+function findBooking(q){const all=loadBookings();const idm=q.toUpperCase().match(/IKH-?[A-Z]?\d+/);if(idm){const id=idm[0].replace('IKH','IKH-').replace('--','-');const f=all.find(b=>b.id.toUpperCase()===id);if(f)return f}const digits=q.replace(/\D/g,'');if(digits.length>=7){const tail=digits.slice(-10);const f=[...all].reverse().find(b=>normPhone(b.phone).endsWith(tail)&&b.status!=='Cancelled');if(f)return f}return null}
+function startManage(action){manage={action,step:'identify'};add(action==='cancel'?'Meri booking cancel karni hai':'Meri booking reschedule karni hai','me');bot('Apni Booking ID likhein (jese IKH-123456) ya wohi mobile number jis se booking ki thi:');inp.focus()}
+function doCancel(rec,source){const all=loadBookings();const b=all.find(x=>x.id===rec.id);if(!b||b.status==='Cancelled'){bot('Ye booking pehle se cancelled hai ya mili nahi.');return}const wasConfirmed=b.status==='Confirmed';b.status='Cancelled';saveBookings(all);bot(`❌ <b>Booking Cancel ho gayi</b>\nID: ${b.id} • ${esc(b.name)}\n${esc(b.doctor)} — ${esc(b.when)}\n\nKoi baat nahi! Doosra din chahiye to main abhi nayi appointment book kar deta hun.`,true);setChips([['📅 Nayi Appointment Book Karein',()=>startBooking()],['Theek hai, shukriya',()=>{add('Theek hai, shukriya','me');bot('Allah Hafiz! Zaroorat ho to yahin message kar dein.')}]]);if(wasConfirmed)setTimeout(()=>notifyWaitlist(b),700)}
+function doReschedule(rec,newWhen){const all=loadBookings();const b=all.find(x=>x.id===rec.id);if(!b)return false;const trial={...b,when:newWhen};if(slotTaken(all,trial,b.id)){bot(`⚠️ ${esc(newWhen)} wala slot bhi full hai. Koi aur time likhein, ya waitlist ke liye nayi booking mein wohi time choose karein.`);return false}const old=b.when;b.when=newWhen;b.status='Confirmed';saveBookings(all);bot(`🔄 <b>Appointment Reschedule ho gayi!</b>\nID: ${b.id} • ${esc(b.name)}\n${esc(b.doctor)}\nPurana time: ${esc(old)}\nNaya time: <b>${esc(newWhen)}</b>\n🔔 Naye time se pehle reminder WhatsApp aaye ga.`,true);return true}
+function handleManage(text){
+ if(manage.step==='identify'){const rec=findBooking(text);if(!rec){bot('Booking nahi mili. Booking ID (IKH-123456) ya booking wala mobile number dobara likhein, ya “stop” likh kar band karein.');if(/stop|band/i.test(text))manage=null;return}
+  if(manage.action==='cancel'){manage=null;doCancel(rec);return}
+  manage={action:'reschedule',step:'newtime',id:rec.id};bot(`Mil gayi booking:\n${rec.id} • ${esc(rec.name)}\n${esc(rec.doctor)} — ${esc(rec.when)} (Status: ${rec.status})\n\nNaya date/time likhein, jese: Kal 5 baje`,true);return}
+ if(manage.step==='newtime'){const rec=findBooking(manage.id);if(rec&&doReschedule(rec,text))manage=null;return}}
+function simulateReply(id,yes){const all=loadBookings();const b=all.find(x=>x.id===id);if(!b)return;add(yes?'YES':'NO','me');if(yes){bot(`✅ Shukriya ${esc(b.name)}! Aap ki appointment confirm hai.\n${esc(b.doctor)} — ${esc(b.when)}\nWaqt par tashreef layein, Booking ID ${b.id} reception par batayein.`,true)}else{bot('Koi baat nahi, mind change ho sakta hai. Aap kya chahte hain?');setChips([['🔄 Doosra Time De Dein',()=>{manage={action:'reschedule',step:'newtime',id:b.id};bot('Naya date/time likhein, jese: Kal 5 baje')}],['❌ Booking Cancel Kar Dein',()=>doCancel(b)]])}}
+function adminAction(id,act){const all=loadBookings();const b=all.find(x=>x.id===id);if(!b)return;
+ if(act==='reminder'){bot(`<div class="wa">🔔 <b>Reminder Preview (WhatsApp)</b>\n${esc(reminderText(b))}</div><a href="${waLink(b.phone,reminderText(b))}" target="_blank"><b>📲 WhatsApp par bhejein (demo)</b></a><div class="small">Mareez ke jawab ki simulation neeche buttons se karein:</div>`,true);setChips([['Mareez: YES ✅',()=>simulateReply(id,true)],['Mareez: NO ❌',()=>simulateReply(id,false)]]);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});return}
+ if(act==='cancel'){doCancel(b);return}
+ if(act==='noshow'){const was=b.status==='Confirmed';b.status='No-show';saveBookings(all);bot(`🚫 <b>No-show mark ho gaya</b>\n${b.id} • ${esc(b.name)} — ${esc(b.doctor)}, ${esc(b.when)}\nSlot khali kar diya gaya hai taake waitlist / doosray mareez ko mil sake.`,true);if(was)setTimeout(()=>notifyWaitlist(b),700);return}
+ if(act==='reschedule'){const t=prompt('Naya date/time likhein:',b.when);if(t)doReschedule(b,t);return}
+ if(act==='confirm-slot'){if(slotTaken(all,b,b.id)){alert('Slot abhi bhi full hai — pehle wali booking cancel/no-show karein.');return}b.status='Confirmed';saveBookings(all);bot(`✅ <b>Waitlist se Confirm!</b>\n${b.id} • ${esc(b.name)}\n${esc(b.doctor)} — ${esc(b.when)}\nMareez ko confirmation WhatsApp bheja jaye ga.`,true);return}}
+function seedDemo(){const all=loadBookings();const base=Date.now().toString().slice(-4);all.push({id:'IKH-D'+base+'1',name:'Demo Mareez Ahmed',phone:'03001234567',doctor:'Dr. Asad Ali Sandhu — Orthopaedics / Haddi Jor',when:'Kal 4 baje',status:'Confirmed',created:new Date().toLocaleString('en-PK')},{id:'IKH-D'+base+'2',name:'Demo Mareez Fatima',phone:'03211234567',doctor:'Dr. Asad Ali Sandhu — Orthopaedics / Haddi Jor',when:'Kal 4 baje',status:'Waitlist',created:new Date().toLocaleString('en-PK')});saveBookings(all);bot('▶ Demo data load ho gaya: ek Confirmed booking aur usi slot par ek Waitlist mareez.\nAb Admin / Backup mein Confirmed wali booking ko Cancel ya No-show karein — waitlist notify preview yahin chat mein aa jaye ga.')}
 function send(e){e.preventDefault();const t=inp.value.trim();if(!t)return;inp.value='';add(t,'me');
+ if(manage){handleManage(t);return}
+ const cmd=t.match(/\b(cancel|reschedule|status|reminder)\b/i);
+ if(cmd&&(/ikh-?[a-z]?\d/i.test(t)||t.replace(/\D/g,'').length>=7||/meri|booking/i.test(t))){
+   const rec=findBooking(t);
+   if(!rec){manage={action:cmd[1].toLowerCase()==='reschedule'?'reschedule':'cancel',step:'identify'};bot('Booking ID (IKH-123456) ya booking wala mobile number likhein:');return}
+   const a=cmd[1].toLowerCase();
+   if(a==='cancel'){doCancel(rec);return}
+   if(a==='reschedule'){manage={action:'reschedule',step:'newtime',id:rec.id};bot(`Booking ${rec.id} • ${esc(rec.doctor)} — ${esc(rec.when)}\nNaya date/time likhein, jese: Kal 5 baje`,true);return}
+   if(a==='reminder'){adminAction(rec.id,'reminder');return}
+   bot(`📋 Booking Status\nID: ${rec.id}\n${esc(rec.name)} • ${esc(rec.doctor)}\n${esc(rec.when)}\nStatus: <b>${rec.status}</b>`,true);return}
+ if(/cancel|reschedule/i.test(t)&&/booking|appointment|meri/i.test(t)){startManage(/reschedule/i.test(t)?'reschedule':'cancel');msgs.lastChild.remove();return}
  if(booking){handleBooking(t);return}
  if(/book|appointment|token|number lagana|checkup karwana/i.test(t)){startBooking();return}
  answer(t)}
 function toggleAdmin(){document.getElementById('admin').classList.toggle('show');renderBookings()}
-function renderBookings(){const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');document.getElementById('bookings').innerHTML=all.length?`<table><tr><th>ID</th><th>Name</th><th>Phone</th><th>Doctor</th><th>Time</th></tr>${all.map(b=>`<tr><td>${b.id}</td><td>${b.name}</td><td>${b.phone}</td><td>${b.doctor}</td><td>${b.when}</td></tr>`).join('')}</table>`:'<p class="small">Abhi koi booking save nahi hai. Chat mein ek appointment book kar ke dekhein.</p>'}
-function exportCSV(){const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');const csv='ID,Name,Phone,Doctor,When,Created\n'+all.map(b=>[b.id,b.name,b.phone,b.doctor,b.when,b.created].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ikram-hospital-bookings-backup.csv';a.click()}
+function renderBookings(){const all=loadBookings();const c={Confirmed:0,Cancelled:0,'No-show':0,Waitlist:0};all.forEach(b=>c[b.status]=(c[b.status]||0)+1);document.getElementById('counts').innerHTML=Object.entries(c).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join('');
+document.getElementById('bookings').innerHTML=all.length?`<table><tr><th>ID / Status</th><th>Mareez</th><th>Doctor / Time</th><th>Actions</th></tr>${all.map(b=>`<tr><td>${esc(b.id)}<br><span class="badge b-${esc(b.status)}">${esc(b.status)}</span></td><td>${esc(b.name)}<br><span class="small">${esc(b.phone)}</span></td><td>${esc(b.doctor)}<br>${esc(b.when)}</td><td><div class="acts">${b.status==='Confirmed'?`<button onclick="adminAction('${b.id}','reminder')">🔔 Reminder</button><button onclick="adminAction('${b.id}','reschedule')">🔄 Reschedule</button><button onclick="adminAction('${b.id}','noshow')">🚫 No-show</button><button onclick="adminAction('${b.id}','cancel')">❌ Cancel</button>`:b.status==='Waitlist'?`<button onclick="adminAction('${b.id}','confirm-slot')">✅ Confirm Slot</button><button onclick="adminAction('${b.id}','cancel')">❌ Cancel</button>`:`<span class="small">${esc(b.status)}</span>`}</div></td></tr>`).join('')}</table>`:'<p class="small">Abhi koi booking save nahi hai. Chat mein appointment book karein ya Demo Data load karein.</p>'}
+function exportCSV(){const all=loadBookings();const csv='ID,Name,Phone,Doctor,When,Status,Created\n'+all.map(b=>[b.id,b.name,b.phone,b.doctor,b.when,b.status,b.created].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ikram-hospital-bookings-backup.csv';a.click()}
 function clearBookings(){localStorage.removeItem('ikramBookings');renderBookings()}
-bot(`Assalam o Alaikum! 👋 Main <b>Ikram Hospital Gujrat</b> ka AI assistant hun.\n\nMain ye kar sakta hun:\n• Doctor ki details aur OPD timings\n• Emergency number aur address\n• Appointment booking\n\nNeeche button dabayein ya apna masla likhein, jese <b>“ghutne mein dard hai”</b>.`,true);
-setChips([['👨‍⚕️ Doctors',()=>quick('doctors')],['🕐 Timings',()=>quick('timings')],['🚨 Emergency',()=>quick('emergency')],['📅 Book Appointment',()=>startBooking()]]);
+bot(`Assalam o Alaikum! 👋 Main <b>Ikram Hospital Gujrat</b> ka AI assistant hun.\n\nMain ye kar sakta hun:\n• Doctor ki details aur OPD timings\n• Emergency number aur address\n• Appointment booking, reminder, cancel / reschedule\n• Slot full ho to waitlist\n\nNeeche button dabayein ya apna masla likhein, jese <b>“ghutne mein dard hai”</b>.`,true);
+setChips([['👨‍⚕️ Doctors',()=>quick('doctors')],['🕐 Timings',()=>quick('timings')],['🚨 Emergency',()=>quick('emergency')],['📅 Book Appointment',()=>startBooking()],['❌ Cancel Booking',()=>startManage('cancel')],['⏳ Waitlist',()=>quick('waitlist')]]);
 renderBookings();
 </script></body></html>
