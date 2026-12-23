@@ -9,6 +9,10 @@
     {
       "source": "/dashboard-app",
       "destination": "/dashboard-app/index.html"
+    },
+    {
+      "source": "/ikram-agent",
+      "destination": "/ikram-agent/index.html"
     }
   ],
   "headers": [
@@ -67,6 +71,15 @@
     },
     {
       "source": "/app",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/ikram-agent",
       "headers": [
         {
           "key": "Cache-Control",

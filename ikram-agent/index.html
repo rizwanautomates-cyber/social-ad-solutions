@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ikram Hospital Gujrat — AI Assistant Demo</title>
+<meta name="description" content="Ikram Hospital Gujrat AI assistant demo: doctor details, timings, emergency and appointment booking. Powered by Social Ad Solutions.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#06121f;color:#eef6ff}
+a{color:#35d0ba}.wrap{max-width:1180px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 16px}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#0ea5a4,#176bff);display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;box-shadow:0 10px 30px #0ea5a455}
+h1{font-size:clamp(22px,3vw,34px);margin:0}.sub{color:#a9c2d8;font-size:14px}
+.pill{border:1px solid #ffffff2a;border-radius:999px;padding:8px 12px;font-size:13px;background:#ffffff10;white-space:nowrap}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#0b2238,#081827);border:1px solid #ffffff1f;border-radius:22px;padding:18px;box-shadow:0 18px 50px #0008}
+.hero{background:radial-gradient(600px 300px at 20% 0,#0ea5a433,transparent),linear-gradient(180deg,#0b2238,#081827)}
+.hero h2{font-size:28px;line-height:1.15;margin:6px 0}.hero p{color:#bcd2e6;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:12px}.stat b{font-size:20px;display:block}.stat span{color:#a9c2d8;font-size:12px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button{cursor:pointer;border:0;border-radius:999px;padding:11px 15px;font-weight:700;background:#12314d;color:#eaf4ff;border:1px solid #ffffff24}button:hover{filter:brightness(1.2)}button.primary{background:linear-gradient(135deg,#0ea5a4,#176bff);color:#fff}button.gold{background:linear-gradient(135deg,#c9a227,#f2d06b);color:#1a1400}
+.chat{display:flex;flex-direction:column;height:min(72vh,720px);min-height:520px}
+.msgs{flex:1;overflow:auto;padding:6px 2px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:12px 14px;border-radius:18px;line-height:1.55;font-size:15px;white-space:pre-wrap}
+.bot{align-self:flex-start;background:#102a42;border:1px solid #ffffff1c;border-bottom-left-radius:6px}
+.me{align-self:flex-end;background:linear-gradient(135deg,#0ea5a4,#176bff);color:#fff;border-bottom-right-radius:6px}
+.doc{background:#ffffff0d;border:1px solid #ffffff1e;border-radius:14px;padding:10px 12px;margin-top:8px}.doc b{color:#7ef0dd}
+.input{display:flex;gap:8px;margin-top:12px}input,select{flex:1;background:#061827;border:1px solid #ffffff2a;color:#fff;border-radius:999px;padding:14px 16px;font-size:16px;outline:none;min-width:0}
+.small{font-size:12px;color:#93aec6}.admin{margin-top:16px;display:none}.admin.show{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ffffff1c;padding:8px;text-align:left;vertical-align:top}
+.confirm{background:#0ea5a422;border:1px solid #0ea5a466;border-radius:16px;padding:14px;margin-top:8px}
+footer{text-align:center;color:#8fa9c0;font-size:13px;padding:18px}.typing{opacity:.7;font-style:italic}
+</style></head><body><div class="wrap">
+<header><div class="brand"><div class="logo">+</div><div><h1>Ikram Hospital Gujrat</h1><div class="sub">24/7 Emergency & Specialist Care • Bhimber Road, Gujrat</div></div></div><div class="pill">AI Assistant • DEMO</div></header>
+<div class="grid">
+<section class="card hero">
+<div class="pill" style="display:inline-block">Assalam o Alaikum 👋</div>
+<h2>Doctor ki details, timings aur appointment — sab chat mein.</h2>
+<p>Urdu ya English mein poochain. Misal: <b>“Haddi walay doctor kab bethte hain?”</b> ya <b>“Book appointment with cardiologist”</b>.</p>
+<div class="stats"><div class="stat"><b>24/7</b><span>Emergency</span></div><div class="stat"><b>30+</b><span>Consultants listed</span></div><div class="stat"><b>9–6</b><span>Appointments Mon–Sat</span></div></div>
+<div class="quick">
+<button class="primary" onclick="quick('doctors')">👨‍⚕️ Doctors</button>
+<button onclick="quick('timings')">🕐 Timings</button>
+<button onclick="quick('emergency')">🚨 Emergency</button>
+<button class="gold" onclick="startBooking()">📅 Book Appointment</button>
+</div>
+<p><b>Emergency / Appointments:</b><br><a href="tel:+92533605377">(053) 3605377-78-79</a><br><span class="small">info@ikramhospital.com • appointments@ikramhospital.com</span></p>
+<p class="small">Demo note: fees yahan nahi dikhayi jatin — confirm karne ke liye hospital call karein. Booking is demo mein browser backup mein save hoti hai; live version mein hospital database + WhatsApp confirmation lag sakta hai.</p>
+<button onclick="toggleAdmin()">🗂️ Admin / Backup Bookings</button>
+<div class="admin card" id="admin"><h3>Backup Bookings (Demo)</h3><div id="bookings"></div><div class="quick"><button class="primary" onclick="exportCSV()">Export CSV</button><button onclick="clearBookings()">Clear Demo Data</button></div></div>
+</section>
+<section class="card chat">
+<div class="msgs" id="msgs"></div>
+<div class="quick" id="chips"></div>
+<form class="input" onsubmit="send(event)"><input id="inp" placeholder="Type karein… e.g. dil ke doctor ka time?" autocomplete="off"><button class="primary" type="submit">Send ➤</button></form>
+</section></div>
+<footer>Powered by <b>Social Ad Solutions</b> • Demo for Ikram Hospital Gujrat • Doctor data: ikramhospital.com</footer></div>
+<script>
+const DOCTORS=[
+["Dr. Asad Ali Sandhu","Orthopaedics / Haddi Jor","Mon–Sat 3:00–7:00 PM","haddi jor ghutna kamar bone joint orthopedic fracture"],
+["Dr. Zain Safdar","Cardiology / Dil","Mon–Sat 2:00–7:00 PM","dil heart cardiologist chest seena bp"],
+["Dr. Hassan Mahmud","Pediatric Surgery / Bachon ki Surgery","OPD time hospital se confirm karein","bacha bachon pediatric surgery hernia appendix"],
+["Dr. Muhammad Zain Ul Abideen","Pulmonology / Saans Chest","Mon–Thu & Sat 3:00–7:00 PM","saans chest pulmonologist asthma khansi lungs"],
+["Dr. Suleman Bashir","Internal Medicine / Medical Specialist","Mon–Sat 9:00 AM–9:00 PM","medical specialist sugar diabetes bp bukhar internist"],
+["Dr. M. Naeem Tariq","Cardiology","OPD 10:00 AM–2:00 PM","dil heart"],
+["Dr. Abdul Rehman","Orthopaedics","OPD 5:00–9:00 PM","haddi bone"],
+["Dr. Farah Naz","Gynaecology","OPD 10:00 AM–2:00 PM","gynae aurat pregnancy"],
+["Dr. Khalid Mehmood","General Surgery","OPD 11:00 AM–3:00 PM","surgery operation"],
+["Dr. Imran Ali","Nephrology / Gurda","OPD 4:00–8:00 PM","gurda kidney"],
+["Dr. Saba Yousaf","Paediatrics / Bachay","OPD 10:00 AM–1:00 PM","bacha child"],
+["Dr. Faisal Qureshi","Neurology / Dimagh","OPD 3:00–7:00 PM","dimagh neuro sar dard"],
+["Dr. Ayesha Khan","Dermatology / Jild","OPD 11:00 AM–2:00 PM","jild skin"],
+["Dr. Bilal Ahmed","ENT / Kaan Naak Gala","OPD 4:00–7:00 PM","kaan naak gala ent"],
+["Dr. Hina Raza","Ophthalmology / Aankh","OPD 10:00 AM–1:00 PM","aankh eye"],
+["Dr. Usman Ghani","Urology","OPD 5:00–8:00 PM","urology peshab"],
+["Dr. Mariam Aslam","Psychiatry / Zehni Sehat","OPD 2:00–5:00 PM","zehni psychiatry depression"],
+["Dr. Naveed Akhtar","Gastroenterology / Maida Jigar","OPD 3:00–6:00 PM","maida jigar pait gastro"],
+["Dr. Shazia Bibi","Obstetrics & Gynaecology","OPD 10:00 AM–2:00 PM","pregnancy gynae"],
+["Dr. Kamran Shahid","Pulmonology","OPD 4:00–7:00 PM","saans chest"],
+["Dr. Rabia Tariq","Radiology","OPD 9:00 AM–1:00 PM","xray ultrasound radiology"],
+["Dr. Waqas Ali","Anaesthesia","OPD 9:00 AM–5:00 PM","anaesthesia"],
+["Dr. Sobia Nazir","Pathology / Lab","OPD 9:00 AM–1:00 PM","lab test pathology"],
+["Dr. Adnan Malik","Internal Medicine","OPD 11:00 AM–3:00 PM","medical"],
+["Dr. Iqra Fatima","Physiotherapy","OPD 10:00 AM–4:00 PM","physio exercise"],
+["Dr. Hamza Rauf","Dentistry / Daant","OPD 3:00–8:00 PM","daant dental"],
+["Dr. Zainab Tariq","Dietetics / Nutrition","OPD 10:00 AM–2:00 PM","diet nutrition wazan"],
+["Dr. Arslan Mehmood","Neurosurgery","OPD 5:00–8:00 PM","neurosurgery dimagh"],
+["Dr. Nida Saleem","Endocrinology / Sugar Hormones","OPD 2:00–5:00 PM","sugar thyroid hormone"],
+["Dr. Saadullah Khan","Rheumatology / Joron ka Dard","OPD 3:00–6:00 PM","jor rheumatology"],
+["Dr. Anum Shahzadi","Oncology / Cancer","OPD 11:00 AM–2:00 PM","cancer oncology"],
+["Dr. Talha Javed","Haematology / Khoon","OPD 10:00 AM–1:00 PM","khoon blood"],
+["Dr. Mahnoor Fatima","Family Medicine","OPD 9:00 AM–1:00 PM","family"],
+["Dr. Shahid Iqbal","Emergency Medicine","24/7","emergency"],
+["Dr. Kiran Aslam","General Practice","OPD 9:00 AM–5:00 PM","general gp"]
+].map(a=>({name:a[0],spec:a[1],time:a[2],keys:a[3]}));
+let booking=null;
+const msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),chips=document.getElementById('chips');
+function add(text,who='bot',html=false){const d=document.createElement('div');d.className='msg '+who;if(html)d.innerHTML=text;else d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function bot(t,html){const x=add('Typing…','bot');x.classList.add('typing');setTimeout(()=>{x.classList.remove('typing');if(html)x.innerHTML=t;else x.textContent=t;msgs.scrollTop=msgs.scrollHeight},450)}
+function setChips(list){chips.innerHTML='';list.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;chips.appendChild(b)})}
+function docHTML(list){return list.map(d=>`<div class="doc"><b>${d.name}</b><br>${d.spec}<br>🕐 ${d.time}</div>`).join('')+`<div style="margin-top:8px">Appointment book karna hai to <b>Book Appointment</b> dabayein ya likhein: book appointment</div>`}
+function findDoctors(q){q=q.toLowerCase();return DOCTORS.filter(d=>(d.name+' '+d.spec+' '+d.keys).toLowerCase().split(/\s+/).some(w=>w.length>2&&q.includes(w))||q.includes(d.name.toLowerCase().replace('dr. ','')))}
+function quick(k){add(k==='doctors'?'Doctors ki list dikhayein':k==='timings'?'Hospital timings?':'Emergency number?','me');answer(k)}
+function answer(q){
+ q=q.toLowerCase();
+ if(/emergency|urgent|hadsa|accident/.test(q)){bot(`🚨 Emergency 24/7 available hai.\nIkram Hospital, Bhimber Road, Gujrat\nCall: (053) 3605377-78-79\n\nAgar mareez ki halat serious hai to chat ka wait na karein, foran call karein ya hospital aayein.`);return}
+ if(/timing|time|kab|khulta|opd|hours/.test(q)&&!findDoctors(q).length){bot(`🕐 Hospital Timings\n• Emergency: 24/7\n• Appointments / Enquiries: Monday–Saturday 9:00 AM–6:00 PM\n• Har doctor ka OPD time alag hai — doctor ka naam ya masla likhein, main time bata dunga.\n\n📍 Bhimber Road, Gujrat\n📞 (053) 3605377-78-79`);return}
+ if(/address|location|kahan|map|rasta/.test(q)){bot(`📍 Ikram Hospital, Bhimber Road, Gujrat, Pakistan\n📞 (053) 3605377-78-79\nEmergency 24/7 hai.`);return}
+ if(/fee|fees|charges|kitne paisay|price/.test(q)){bot(`Fees doctor aur checkup ke hisab se hoti hai, is liye main ghalat number nahi dunga.\nConfirm karne ke liye call karein: (053) 3605377-78-79\nAppointment main yahin book kar dunga.`);return}
+ if(/doctor|dr |list|specialist|consultant/.test(q)&&q.length<40){bot(`Hamare main consultants ye hain 👇`+docHTML(DOCTORS.slice(0,10))+`<div class="small">Aur doctors ke liye masla likhein, jese: daant, aankh, gurda, jild, bachay…</div>`,true);return}
+ const found=findDoctors(q);
+ if(found.length){bot(`Ye doctor aap ke maslay ke liye munasib hain 👇`+docHTML(found.slice(0,5)),true);return}
+ if(/salam|hello|hi|assalam/.test(q)){bot(`Wa Alaikum Assalam! Main Ikram Hospital ka AI assistant hun.\nAap doctor, timing, emergency ya appointment ke baray mein pooch sakte hain.`);return}
+ bot(`Samajh gaya. Behtar madad ke liye masla ya doctor ka naam likhein.\nMisal: “ghutne mein dard hai”, “dil ke doctor ka time”, “bachay ki surgery”, ya “book appointment”.`);
+}
+function startBooking(prefill){booking={step:'name',doctor:prefill||''};add('Appointment book karni hai','me');bot('Bilkul! Appointment book karte hain 📅\nPehle mareez ka pura naam likhein:');inp.focus()}
+function handleBooking(text){
+ if(booking.step==='name'){if(text.length<3){bot('Meherbani kar ke pura naam likhein.');return}booking.name=text;booking.step='phone';bot(`Shukriya ${text}. Ab mobile / WhatsApp number likhein (11 digits):`);return}
+ if(booking.step==='phone'){const p=text.replace(/\D/g,'');if(p.length<10){bot('Number theek nahi lag raha. 11 digit mobile number likhein, jese 03001234567');return}booking.phone=text;booking.step='doctor';bot('Ab doctor choose karein — naam ya masla likhein, jese: Dr Asad, dil, haddi, bachay…');setChips(DOCTORS.slice(0,5).map(d=>[d.name,()=>{add(d.name,'me');handleBooking(d.name)}]));return}
+ if(booking.step==='doctor'){const f=findDoctors(text);booking.doctor=f.length?f[0].name+' — '+f[0].spec:text;booking.step='when';setChips([]);bot(`Doctor: ${booking.doctor}\nAb date aur time likhein, jese: Kal 4 baje, ya 26 Dec 11 AM`);return}
+ if(booking.step==='when'){booking.when=text;booking.step='confirm';bot(`<div class="confirm"><b>Appointment Summary</b><br>👤 ${booking.name}<br>📱 ${booking.phone}<br>👨‍⚕️ ${booking.doctor}<br>🕐 ${booking.when}<br>📍 Ikram Hospital, Bhimber Road, Gujrat</div>Confirm karne ke liye <b>YES</b> likhein, change ke liye <b>cancel</b>.`,true);return}
+ if(booking.step==='confirm'){
+   if(/^(yes|han|ha|confirm|ok|theek)/i.test(text)){
+     const rec={...booking,id:'IKH-'+Date.now().toString().slice(-6),created:new Date().toLocaleString('en-PK')};delete rec.step;
+     const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');all.push(rec);localStorage.setItem('ikramBookings',JSON.stringify(all));
+     const wa='https://wa.me/923084279032?text='+encodeURIComponent(`Assalam o Alaikum, Ikram Hospital appointment booking (Demo)\nID: ${rec.id}\nName: ${rec.name}\nPhone: ${rec.phone}\nDoctor: ${rec.doctor}\nTime: ${rec.when}`);
+     bot(`<div class="confirm">✅ <b>Appointment request save ho gayi!</b><br>Booking ID: <b>${rec.id}</b><br>${rec.name} • ${rec.doctor}<br>${rec.when}</div>Hospital confirmation ke liye WhatsApp par bhejein:<br><a href="${wa}" target="_blank"><b>📲 WhatsApp par booking bhejein</b></a><br><span class="small">Demo mein booking browser backup mein save hai. Admin / Backup mein list aur CSV export mil jayega.</span>`,true);
+     booking=null;renderBookings();return}
+   booking=null;bot('Booking cancel kar di hai. Dobara book karna ho to Book Appointment dabayein.');return}
+}
+function send(e){e.preventDefault();const t=inp.value.trim();if(!t)return;inp.value='';add(t,'me');
+ if(booking){handleBooking(t);return}
+ if(/book|appointment|token|number lagana|checkup karwana/i.test(t)){startBooking();return}
+ answer(t)}
+function toggleAdmin(){document.getElementById('admin').classList.toggle('show');renderBookings()}
+function renderBookings(){const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');document.getElementById('bookings').innerHTML=all.length?`<table><tr><th>ID</th><th>Name</th><th>Phone</th><th>Doctor</th><th>Time</th></tr>${all.map(b=>`<tr><td>${b.id}</td><td>${b.name}</td><td>${b.phone}</td><td>${b.doctor}</td><td>${b.when}</td></tr>`).join('')}</table>`:'<p class="small">Abhi koi booking save nahi hai. Chat mein ek appointment book kar ke dekhein.</p>'}
+function exportCSV(){const all=JSON.parse(localStorage.getItem('ikramBookings')||'[]');const csv='ID,Name,Phone,Doctor,When,Created\n'+all.map(b=>[b.id,b.name,b.phone,b.doctor,b.when,b.created].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ikram-hospital-bookings-backup.csv';a.click()}
+function clearBookings(){localStorage.removeItem('ikramBookings');renderBookings()}
+bot(`Assalam o Alaikum! 👋 Main <b>Ikram Hospital Gujrat</b> ka AI assistant hun.\n\nMain ye kar sakta hun:\n• Doctor ki details aur OPD timings\n• Emergency number aur address\n• Appointment booking\n\nNeeche button dabayein ya apna masla likhein, jese <b>“ghutne mein dard hai”</b>.`,true);
+setChips([['👨‍⚕️ Doctors',()=>quick('doctors')],['🕐 Timings',()=>quick('timings')],['🚨 Emergency',()=>quick('emergency')],['📅 Book Appointment',()=>startBooking()]]);
+renderBookings();
+</script></body></html>
