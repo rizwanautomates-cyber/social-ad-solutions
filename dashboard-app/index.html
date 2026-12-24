@@ -378,26 +378,48 @@
 
         <section aria-label="Today schedule">
           <div class="sec-head"><h2>Today's slots</h2><span class="rule"></span></div>
-          <p class="sec-sub">Daily evening run · all times PKT</p>
+          <p class="sec-sub">Thursday 24 Dec · evening run · all times PKT</p>
           <div class="timeline" id="todaySlots"></div>
         </section>
 
         <section aria-label="Tomorrow">
-          <div class="sec-head"><h2>Tomorrow — Wed 23 Dec</h2><span class="rule"></span></div>
-          <p class="sec-sub">Both already scheduled and verified.</p>
+          <div class="sec-head"><h2>Tomorrow — Fri 25 Dec</h2><span class="rule"></span></div>
+          <p class="sec-sub">LinkedIn draft awaiting approval; evening doctor posters scheduled and verified.</p>
           <div class="timeline">
             <div class="slot">
               <span class="slot-dot"></span>
               <div class="slot-card">
-                <div class="slot-top"><span class="slot-time">09:00</span><h3>“Patients book the clearest doctor…”</h3><span class="chip">Scheduled</span></div>
-                <p>LinkedIn profile + company, Facebook, Instagram and groups. GMB post published, photo pending review.</p>
+                <div class="slot-top"><span class="slot-time">09:00</span><h3>“You need 4 patient questions”</h3><span class="chip">Draft</span></div>
+                <p>LinkedIn draft prepared — approval, image and scheduling still pending. Once approved: LinkedIn, Facebook, Instagram, groups + Google profile.</p>
               </div>
             </div>
             <div class="slot">
               <span class="slot-dot"></span>
               <div class="slot-card">
-                <div class="slot-top"><span class="slot-time">12:00</span><h3>Google-profile waiting room video</h3><span class="chip">Scheduled</span></div>
-                <p>“Doctor, your Google profile is your new waiting room” — Facebook, Instagram, LinkedIn. GMB submitted, pending review.</p>
+                <div class="slot-top"><span class="slot-time">19:00</span><h3>Daily quote poster</h3><span class="chip">Daily</span></div>
+                <p>Facebook, Instagram, LinkedIn, groups + Google profile.</p>
+              </div>
+            </div>
+            <div class="slot">
+              <span class="slot-dot"></span>
+              <div class="slot-card">
+                <div class="slot-top"><span class="slot-time">19:36</span><h3>SAS style video</h3><span class="chip">Daily</span></div>
+                <p>“Why don't patients come even after a 5-star review?” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once.</p>
+              </div>
+            </div>
+            <div class="slot">
+              <span class="slot-dot"></span>
+              <div class="slot-card">
+                <div class="slot-top"><span class="slot-time">20:00</span><h3>Doctor posters</h3><span class="chip">Scheduled</span></div>
+                <p>Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted); Dr Zain Safdar and Dr Rehan on Facebook (Dr Rehan Google profile scheduled).</p>
+                <div class="who"><span>Dr Asad — Winter joint care</span><span>Dr Zain Safdar — Diabetes &amp; heart</span><span>Dr Rehan — ACL</span></div>
+              </div>
+            </div>
+            <div class="slot">
+              <span class="slot-dot"></span>
+              <div class="slot-card">
+                <div class="slot-top"><span class="slot-time">20:15</span><h3>SAS daily post</h3><span class="chip">Daily</span></div>
+                <p>Dark-theme post on Facebook + Google profile mirror.</p>
               </div>
             </div>
           </div>
@@ -512,8 +534,8 @@
   /* ---------- PKT clock + dashboard schedule ---------- */
   var SLOTS = [
     {h:19, m:0,  title:"Daily quote poster",        desc:"Facebook, Instagram, LinkedIn, groups + Google profile."},
-    {h:19, m:36, title:"SAS style video",           desc:"Landscape explainer for Facebook, Instagram and LinkedIn."},
-    {h:20, m:0,  title:"Doctor posters",            desc:"Evening posters for all three client pages.", who:["Dr Asad Ali Sandhu","Dr Zain Safdar","Dr Rehan Sittar"]},
+    {h:19, m:36, title:"SAS style video",           desc:"“Does your page stop patients, or do they scroll past?” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once."},
+    {h:20, m:0,  title:"Doctor posters",            desc:"Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted); Dr Zain Safdar and Dr Rehan on Facebook (Dr Rehan Google profile scheduled).", who:["Dr Asad — Hip Pain","Dr Zain Safdar — Cholesterol","Dr Rehan — Shoulder"]},
     {h:20, m:15, title:"SAS daily post",            desc:"Dark-theme post on Facebook + Google profile mirror."}
   ];
   function pktNow(){
@@ -594,8 +616,8 @@
       targetSec = s.h * 3600 + s.m * 60;
     } else {
       if(tag) tag.textContent = "All today's slots done";
-      if(title) title.textContent = "“Patients book the clearest doctor…”";
-      if(when) when.textContent = "Tomorrow, Wed 23 Dec at 9:00 AM PKT";
+      if(title) title.textContent = "“You need 4 patient questions” — LinkedIn draft";
+      if(when) when.textContent = "Tomorrow, Fri 25 Dec at 9:00 AM PKT — approval pending";
       targetSec = 24 * 3600 + 9 * 3600;
     }
     var diff = Math.max(targetSec - nowSec, 0);
