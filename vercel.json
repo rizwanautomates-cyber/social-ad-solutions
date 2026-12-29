@@ -13,6 +13,10 @@
     {
       "source": "/ikram-agent",
       "destination": "/ikram-agent/index.html"
+    },
+    {
+      "source": "/sas-agent",
+      "destination": "/sas-agent/index.html"
     }
   ],
   "headers": [
@@ -80,6 +84,15 @@
     },
     {
       "source": "/ikram-agent",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sas-agent",
       "headers": [
         {
           "key": "Cache-Control",

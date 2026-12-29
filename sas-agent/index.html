@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Ad Solutions — AI Agent Demo</title>
+<meta name="description" content="Social Ad Solutions AI agent demo for doctors and clinics: services, real results, free page audit and WhatsApp lead booking.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#04070d;color:#f4f7ff;overflow-x:hidden}
+a{color:#f2d06b}.bg{position:fixed;inset:0;background:radial-gradient(700px 380px at 15% 0,#1e5aa855,transparent),radial-gradient(600px 320px at 90% 10%,#c9a22733,transparent),#04070d;z-index:-1}
+.wrap{max-width:1180px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 16px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#c9a227,#1e5aa8);display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;box-shadow:0 12px 34px #1e5aa866;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+h1{font-size:clamp(21px,3vw,32px);margin:0}.sub{color:#a9bcd4;font-size:14px;margin-top:2px}
+.pill{border:1px solid #ffffff2a;border-radius:999px;padding:8px 13px;font-size:13px;background:#ffffff10}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ee66b;margin-right:6px;animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.35}}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#0b1626,#071020);border:1px solid #ffffff1f;border-radius:22px;padding:18px;box-shadow:0 18px 50px #0009;animation:rise .6s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.hero h2{font-size:27px;line-height:1.18;margin:6px 0}.hero p{color:#bcd2e6;line-height:1.55}.gold{color:#f2d06b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:12px}.stat b{font-size:19px;display:block;color:#f2d06b}.stat span{color:#a9bcd4;font-size:12px;line-height:1.35;display:block;margin-top:2px}
+.svc{display:grid;gap:8px;margin-top:10px}.svc div{background:#ffffff08;border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;font-size:14px}.svc b{color:#9ec5ff}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{cursor:pointer;border:1px solid #ffffff24;border-radius:999px;padding:11px 15px;font-weight:700;background:#10233c;color:#eaf4ff;font-size:14px}button:hover{filter:brightness(1.25)}
+button.primary{background:linear-gradient(135deg,#c9a227,#f2d06b);color:#1a1400;border:0}button.blue{background:linear-gradient(135deg,#176bff,#00a8d4);color:#fff;border:0}
+.chat{display:flex;flex-direction:column;height:min(74vh,740px);min-height:540px}
+.msgs{flex:1;overflow:auto;padding:6px 2px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;line-height:1.55;font-size:15px;white-space:pre-wrap;animation:rise .35s ease both}
+.bot{align-self:flex-start;background:#10233c;border:1px solid #ffffff1c;border-bottom-left-radius:6px}
+.me{align-self:flex-end;background:linear-gradient(135deg,#176bff,#00a8d4);color:#fff;border-bottom-right-radius:6px}
+.typing{color:#a9bcd4;font-style:italic}
+.input{display:flex;gap:8px;margin-top:12px}
+input,select,textarea{width:100%;background:#050d1a;border:1px solid #ffffff2a;color:#fff;border-radius:14px;padding:12px 13px;font-size:15px;font-family:inherit}
+.input input{flex:1}.input button{flex:0 0 auto}
+label{font-size:13px;color:#a9bcd4;display:block;margin:12px 0 5px}
+.leadbtn{width:100%;margin-top:16px;padding:14px;font-size:16px}
+.note{font-size:12.5px;color:#8fa6bf;line-height:1.5;margin-top:10px}
+footer{text-align:center;color:#8fa6bf;font-size:13px;padding:20px 0 8px}
+.wa{position:fixed;right:16px;bottom:16px;background:#25d366;color:#062b16;font-weight:800;padding:13px 18px;border-radius:999px;text-decoration:none;box-shadow:0 12px 30px #000a;z-index:5}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.chat{min-height:500px;height:70vh}.msg{max-width:94%}}
+</style></head><body><div class="bg"></div><div class="wrap">
+<header><div class="brand"><div class="logo">SAS</div><div><h1>Social Ad Solutions</h1><div class="sub">AI Agent for Doctors &amp; Clinics — Demo</div></div></div>
+<div class="pill"><span class="dot"></span>Agent online · English / Roman Urdu</div></header>
+
+<div class="grid">
+<section class="card hero">
+<h2>Doctor, patients are searching.<br><span class="gold">Are they finding you?</span></h2>
+<p>Ask the agent about services and real results — or leave your details and we will message you on WhatsApp with a free page audit.</p>
+<div class="stats">
+<div class="stat"><b>1.4M</b><span>Facebook views in 28 days (client pages)</span></div>
+<div class="stat"><b>59,052</b><span>reach in one hospital campaign</span></div>
+<div class="stat"><b>42</b><span>WhatsApp conversations at Rs 14.63 each</span></div>
+</div>
+<div class="svc">
+<div><b>Content</b> — daily posts, posters &amp; doctor videos</div>
+<div><b>Meta Ads</b> — WhatsApp campaigns for appointments</div>
+<div><b>Google Profile</b> — Maps listing, reviews &amp; posts</div>
+<div><b>AI Agent</b> — like this one, for your clinic page</div>
+</div>
+<h2 style="font-size:20px;margin-top:20px">Free Page Audit — Leave Your Details</h2>
+<label>Your name *</label><input id="fName" placeholder="Dr. Ahmed Khan">
+<label>Clinic / Hospital</label><input id="fClinic" placeholder="City Hospital">
+<label>City</label><input id="fCity" placeholder="Lahore">
+<label>WhatsApp number *</label><input id="fPhone" inputmode="tel" placeholder="03XX-XXXXXXX">
+<label>What do you need?</label>
+<select id="fService"><option>Free page audit</option><option>Social media content</option><option>Meta ads for appointments</option><option>Google Business Profile</option><option>AI agent for my clinic</option><option>Complete clinic growth</option></select>
+<label>Message (optional)</label><textarea id="fMsg" rows="2" placeholder="My page has followers but no appointments..."></textarea>
+<button class="primary leadbtn" onclick="sendLead()">Send on WhatsApp →</button>
+<div class="note">Tapping send opens WhatsApp with your details ready — just press send there. No prices are quoted by this agent; package depends on your clinic's scope, confirmed on WhatsApp.</div>
+</section>
+
+<section class="card chat">
+<div class="msgs" id="msgs"></div>
+<div class="quick">
+<button onclick="ask('What services do you offer?')">Services</button>
+<button onclick="ask('Show me your results')">Results</button>
+<button onclick="ask('Price kya hai?')">Price?</button>
+<button onclick="ask('Meri page par patients nahi aate')">Patients nahi aate</button>
+<button onclick="ask('Google profile ka kya faida hai?')">Google Profile</button>
+<button onclick="ask('AI agent mere clinic ke liye?')">AI Agent</button>
+<button class="blue" onclick="ask('I want a free audit')">Free Audit</button>
+</div>
+<div class="input"><input id="inp" placeholder="Type your question... (English / Roman Urdu)" onkeydown="if(event.key==='Enter')send()"><button class="primary" onclick="send()">Send</button></div>
+</section>
+</div>
+<footer>Social Ad Solutions — we handle the content, you handle the patients. · WhatsApp 0308-4279032 · Demo agent</footer>
+</div>
+<a class="wa" href="https://wa.me/923084279032?text=Assalamualaikum!%20I%20want%20a%20free%20page%20audit%20for%20my%20clinic." target="_blank" rel="noopener">WhatsApp</a>
+<script>
+const WA='923084279032',msgs=document.getElementById('msgs');
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function bot(t){const d=add('Agent typing…','bot typing');setTimeout(()=>{d.className='msg bot';d.textContent=t;msgs.scrollTop=msgs.scrollHeight},650)}
+const R=[
+[/price|cost|charges|package|rate|fees|kitne|pais/i,"Price depends on your clinic's scope — content only, ads, Google profile, or complete growth. I don't quote fixed prices here so you never get a wrong number.\n\nBest step: free page audit first. Leave your name + WhatsApp number in the form, or tap the WhatsApp button — exact package will be confirmed there."],
+[/result|proof|kaam|example|portfolio/i,"Real, recorded results:\n• 1.4M Facebook views in 28 days across client pages\n• One hospital campaign: 59,052 reach\n• One travel client: 42 WhatsApp conversations at Rs 14.63 each\n• Our own Google profile: 5.0★ from 8 reviews\n\nYour clinic's plan is built on your specialty and city — free audit shows the gap first."],
+[/service|offer|kya karte|kya krte|do you do/i,"We help doctors & clinics get patients from social media:\n1) Daily content — posts, posters, doctor videos\n2) Meta ads — WhatsApp appointment campaigns\n3) Google Business Profile — Maps, reviews, posts\n4) AI agent — answers patients 24/7, like me\n\nWhich one does your clinic need most?"],
+[/patient|appointment|mareez|booking|nahi aate|ni ate|followers/i,"Followers hain, patients nahi — ye sab se common masla hai. Usually 3 leaks hote hain:\n1) Post mein clear next step nahi (WhatsApp booking)\n2) Google profile weak — patient search mein clinic nahi milta\n3) Reviews kam — trust nahi banta\n\nFree audit mein hum aap ki page check karke exact leaks bata dein ge. Form bhar dein ya WhatsApp karein."],
+[/google|maps|gmb|profile|review/i,"Google profile is where patients decide. When someone searches 'best doctor near me', the top 3 on Maps get the calls.\n\nWe set up/optimize your profile: correct timings, services, photos, review system and weekly posts — so searching patients find YOU first."],
+[/agent|chatbot|ai\b|bot/i,"Yes — an agent like me can sit on your clinic page/website:\n• Answers patient questions 24/7 (timings, location, services)\n• Takes name + number for appointments\n• Sends every lead straight to your WhatsApp\n\nThis demo is built by Social Ad Solutions. Want one for your clinic? Leave your details in the form."],
+[/audit|free|check/i,"Free audit mein hum check karte hain:\n• Facebook/Instagram page — content aur booking step\n• Google profile — Maps position aur reviews\n• Ads — paisa kahan ja raha hai, patients kyun nahi\n\nBas form mein naam + WhatsApp number bhar dein, report WhatsApp par mil jaye gi."],
+[/video|reel|content|post/i,"Doctor videos build trust faster than any poster. We make clear, professional videos — patient problem, doctor explanation, one booking step — in English or Urdu, plus daily posters for your page.\n\nAap sirf patients dekhein, content hum sambhalein ge."],
+[/ad|ads|advertis|campaign|boost/i,"Meta ads hum WhatsApp appointments ke liye chalate hain — sahi sheher, sahi age, ek clear message. Ek client ko 42 conversations Rs 14.63 each par milein.\n\nAd budget aur package aap ke clinic par depend karta hai — pehle free audit, phir exact plan WhatsApp par."],
+[/hello|hi\b|salam|assalam|hey/i,"Wa alaikum assalam! Main Social Ad Solutions ka agent hun. Doctors aur clinics ko social media se patients lane mein madad karte hain.\n\nServices, results ya price — kya janna chahenge?"],
+[/thank|shukria|ok\b|theek|thk/i,"Shukria! Jab ready hon, form bhar dein ya WhatsApp button dabayein — free audit se shuru karte hain."],
+];
+function answer(q){for(const[re,t]of R)if(re.test(q))return t;
+return "Samajh gaya. Is ka best jawab aap ke clinic ko dekh kar mile ga.\n\nDo options:\n1) Form mein naam + WhatsApp number bhar dein — free audit report bhej dein ge\n2) Neeche WhatsApp button se direct baat karein\n\nYa 'services', 'results' ya 'price' likh kar puchein."}
+function ask(q){add(q,'me');bot(answer(q))}
+function send(){const i=document.getElementById('inp'),q=i.value.trim();if(!q)return;i.value='';ask(q)}
+function sendLead(){
+const n=fName.value.trim(),p=fPhone.value.trim();
+if(!n||!p){alert('Please add your name and WhatsApp number.');return}
+const lead={name:n,clinic:fClinic.value.trim(),city:fCity.value.trim(),phone:p,service:fService.value,msg:fMsg.value.trim(),at:new Date().toISOString()};
+try{const all=JSON.parse(localStorage.getItem('sasLeads')||'[]');all.push(lead);localStorage.setItem('sasLeads',JSON.stringify(all))}catch(e){}
+const text=`Assalamualaikum! I am ${n}${lead.clinic?' from '+lead.clinic:''}${lead.city?', '+lead.city:''}.\nMy WhatsApp: ${p}\nI need: ${lead.service}${lead.msg?'\nMessage: '+lead.msg:''}\n(Sent from SAS AI Agent demo)`;
+add('Lead ready — WhatsApp khul raha hai, wahan send daba dein. Shukria, '+n+'!','bot');
+window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank');
+}
+bot("Assalamualaikum Doctor! 👋 Main Social Ad Solutions ka AI agent hun.\n\nHum doctors aur clinics ko Facebook, Instagram aur Google se patients lane mein madad karte hain.\n\nNeeche button dabayein ya apna sawal likhein — English ya Roman Urdu, dono chalegi.");
+</script></body></html>
