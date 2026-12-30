@@ -378,13 +378,13 @@
 
         <section aria-label="Today schedule">
           <div class="sec-head"><h2>Today's slots</h2><span class="rule"></span></div>
-          <p class="sec-sub">Monday 28 Dec · all times PKT · LinkedIn 09:00 scheduled and verified</p>
+          <p class="sec-sub">Wednesday 30 Dec · all times PKT · LinkedIn 09:00 draft awaiting your approval · no Dr Zain Safdar slot — Week 2 not made</p>
           <div class="timeline" id="todaySlots"></div>
         </section>
 
         <section aria-label="Tomorrow">
-          <div class="sec-head"><h2>Tomorrow — Tue 29 Dec</h2><span class="rule"></span></div>
-          <p class="sec-sub">No LinkedIn slot (next Wed 30 Dec); evening doctor posters scheduled and verified. No Dr Zain Safdar slot — Week 2 not made.</p>
+          <div class="sec-head"><h2>Tomorrow — Thu 31 Dec</h2><span class="rule"></span></div>
+          <p class="sec-sub">No LinkedIn slot tomorrow (next Fri 1 Jan, draft awaiting your approval); evening doctor posters scheduled and verified. No Dr Zain Safdar slot — Week 2 not made.</p>
           <div class="timeline">
             <div class="slot">
               <span class="slot-dot"></span>
@@ -397,7 +397,7 @@
               <span class="slot-dot"></span>
               <div class="slot-card">
                 <div class="slot-top"><span class="slot-time">19:36</span><h3>SAS style video</h3><span class="chip">Daily</span></div>
-                <p>“Doctor, every comment asks ‘price?’ Your post forgot the answer.” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once.</p>
+                <p>“Doctor, discounts bring bargain hunters, not loyal patients.” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once.</p>
               </div>
             </div>
             <div class="slot">
@@ -405,7 +405,7 @@
               <div class="slot-card">
                 <div class="slot-top"><span class="slot-time">20:00</span><h3>Doctor posters</h3><span class="chip">Scheduled</span></div>
                 <p>Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted); Dr Rehan on Facebook (Google profile scheduled).</p>
-                <div class="who"><span>Dr Asad — Trigger Finger</span><span>Dr Rehan — Neck pain (Week 2)</span></div>
+                <div class="who"><span>Dr Asad — Osteoporosis</span><span>Dr Rehan — Carpal Tunnel (Week 2)</span></div>
               </div>
             </div>
             <div class="slot">
@@ -526,10 +526,10 @@
 
   /* ---------- PKT clock + dashboard schedule ---------- */
   var SLOTS = [
-    {h:9, m:0,  title:"LinkedIn weekly post",       desc:"“Doctor, January patients are searching in December.” Scheduled and verified: LinkedIn profile + company, SAS Facebook, 4 groups + Google profile (no Instagram image)."},
+    {h:9, m:0,  title:"LinkedIn weekly post",      desc:"“Doctor, your 2027 patients will check Google before they call you.” Draft shown — awaiting your approval to build and schedule; if approved, also SAS Facebook, groups + Google profile (no Instagram image)."},
     {h:19, m:0,  title:"Daily quote poster",        desc:"Facebook, LinkedIn, groups + Google profile (no Instagram image)."},
-    {h:19, m:36, title:"SAS style video",           desc:"“One post, five treatments, zero bookings.” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once."},
-    {h:20, m:0,  title:"Doctor posters",            desc:"Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted); Dr Zain Safdar and Dr Rehan on Facebook (Dr Rehan Google profile scheduled).", who:["Dr Asad — Winter joint care","Dr Zain Safdar — Chest-pain emergency","Dr Rehan — Hip pain (Week 2)"]},
+    {h:19, m:36, title:"SAS style video",           desc:"“Doctor, patients can’t trust a clinic they never see.” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once."},
+    {h:20, m:0,  title:"Doctor posters",            desc:"Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted); Dr Rehan on Facebook (Google profile scheduled). No Dr Zain Safdar slot — Week 2 not made.", who:["Dr Asad — Ganglion Cyst","Dr Rehan — Heel pain (Week 2)"]},
     {h:20, m:15, title:"SAS daily post",            desc:"Dark-theme post on Facebook + Google profile mirror."}
   ];
   function pktNow(){
@@ -611,7 +611,7 @@
     } else {
       if(tag) tag.textContent = "All today's slots done";
       if(title) title.textContent = "Daily quote poster";
-      if(when) when.textContent = "Tomorrow, Tue 29 Dec at 7:00 PM PKT";
+      if(when) when.textContent = "Tomorrow, Thu 31 Dec at 7:00 PM PKT";
       targetSec = 24 * 3600 + 19 * 3600;
     }
     var diff = Math.max(targetSec - nowSec, 0);
