@@ -526,11 +526,10 @@
 
   /* ---------- PKT clock + dashboard schedule ---------- */
   var SLOTS = [
-    {h:9, m:0,  title:"LinkedIn weekly post",      desc:"“Doctor, your 2027 patients will check Google before they call you.” Draft shown — awaiting your approval to build and schedule; if approved, also SAS Facebook, groups + Google profile (no Instagram image)."},
     {h:19, m:0,  title:"Daily quote poster",        desc:"Facebook, LinkedIn, groups + Google profile (no Instagram image)."},
-    {h:19, m:36, title:"SAS style video",           desc:"“Doctor, patients can’t trust a clinic they never see.” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once."},
-    {h:20, m:0,  title:"Doctor posters",            desc:"Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted); Dr Rehan on Facebook (Google profile scheduled). No Dr Zain Safdar slot — Week 2 not made.", who:["Dr Asad — Ganglion Cyst","Dr Rehan — Heel pain (Week 2)"]},
-    {h:20, m:15, title:"SAS daily post",            desc:"Dark-theme post on Facebook + Google profile mirror."}
+    {h:19, m:36, title:"SAS style video",           desc:"“Discounts bring bargain hunters, not loyal patients.” Landscape, slow music; social posting waits for your ‘Lga do’, Google profile submitted once."},
+    {h:20, m:0,  title:"Doctor posters",            desc:"Scheduled and verified. Dr Asad on Facebook + Instagram (Google profile submitted once); Dr Rehan on Facebook (Google profile scheduled). No Dr Zain Safdar slot — Week 2 not made. Tomorrow Fri 1 Jan 8:00 PM: Dr Asad — Rotator Cuff Tear, Dr Rehan — Meniscus Tear (Week 2).", who:["Dr Asad — Osteoporosis","Dr Rehan — Carpal Tunnel (Week 2)"]},
+    {h:20, m:15, title:"SAS daily post",            desc:"Dark-theme post on Facebook + Google profile mirror. Tomorrow Fri 1 Jan: LinkedIn weekly post 9:00 AM (draft awaiting your approval), quote 7:00 PM, style video “New year, same pain? Patients are finally booking that checkup.” 7:36 PM, doctor posters 8:00 PM, SAS daily post 8:15 PM."}
   ];
   function pktNow(){
     var parts = new Intl.DateTimeFormat("en-GB", {
@@ -610,9 +609,9 @@
       targetSec = s.h * 3600 + s.m * 60;
     } else {
       if(tag) tag.textContent = "All today's slots done";
-      if(title) title.textContent = "Daily quote poster";
-      if(when) when.textContent = "Tomorrow, Thu 31 Dec at 7:00 PM PKT";
-      targetSec = 24 * 3600 + 19 * 3600;
+      if(title) title.textContent = "LinkedIn weekly post";
+      if(when) when.textContent = "Tomorrow, Fri 1 Jan at 9:00 AM PKT";
+      targetSec = 24 * 3600 + 9 * 3600;
     }
     var diff = Math.max(targetSec - nowSec, 0);
     setText("cdH", pad(Math.floor(diff / 3600)));
